@@ -1,34 +1,23 @@
-import { Component, OnInit } from '@angular/core';
-import { FavoritesComponent } from '../favorites/favorites.component';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Product } from '../product';
 import { ProductDetailComponent } from '../product-detail/product-detail.component';
-import { ProductViewComponent } from '../product-view/product-view.component';
-import { ProductsService } from '../products.service';
 import { SortPipe } from '../sort.pipe';
+import { ProductsService } from '../products.service';
 
 @Component({
   selector: 'app-product-list',
-  imports: [
-    ProductDetailComponent,
-    SortPipe,
-    FavoritesComponent,
-    ProductViewComponent,
-  ],
+  imports: [ProductDetailComponent, SortPipe],
   templateUrl: './product-list.component.html',
   styleUrl: './product-list.component.css',
-  providers: [ProductsService],
 })
-export class ProductListComponent implements OnInit {
-  products: Product[] = [];
+export class ProductListComponent {
+  products = toSignal(inject(ProductsService).getProducts(), {
+    initialValue: [],
+  });
   selectedProduct: Product | undefined;
 
-  constructor(private readonly productService: ProductsService) {}
-
-  ngOnInit(): void {
-    this.products = this.productService.getProducts();
-  }
-
-  onAdded(product: Product) {
-    alert(`${product.title} added to the cart!`);
+  onAdded() {
+    alert(`${this.selectedProduct?.title} added to the cart!`);
   }
 }
