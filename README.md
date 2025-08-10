@@ -1,59 +1,172 @@
-# MyApp
+Outline: 12
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.15.
+## Intro
 
-## Development server
+- the foundational building blocks for any Angular application
+  TypeScript class
+  HTML template
+  CSS styles
+- Angular CLI finds a tag that is not a known HTML element, such as <app-root>, it starts searching components. how does it know where to start? main.ts
 
-To start a local development server, run:
+appConfig:
 
-```bash
-ng serve
+- providers: define services đc dùng trong entire app
+- routing services: route configuration
+
+👉 Angular template syntax
+
+- extend and enrich the standard HTML syntax
+- interpolation `<h1>Hello, {{ title }}</h1>`
+
+👉 Angular DevTools
+
+- go to TypeScript file of the current component: <>
+- db click component will go to HTML DOM
+
+👉 VSCode Debugger
+
+- add breakpoints
+- Run and debug
+
+👉 EditorConfig
+
+- .editorconfig để override configs such as indentation or spacing của VSCode editor settings ở user/project level
+- To ensure the consistency of the coding style across
+  your team.
+
+> unable to launch browser: unable find install of browsers on system -> change browser type pwa-msedge
+
+> instructs(v)
+
+- "comprises" = bao gồm / cấu thành nên
+  comprises a tree of components.
+
+## Structuring User Interfaces with Components
+
+• Creating our first component
+
+- component control different web page parts called views
+- structure of an Angular component
+
+* `@Component` is an Angular decorator that defines the properties of component, decorator là method nhận vào object là metadata để config
+* dưới v16 ko cần imports trong `@Component`, từ v16 có standalone property
+  sẽ có import, v19 trở lên standalone là default
+
+- create component with Angular CLI: ng generate component product-list
+
+• Interacting with the template
+
+- import/load a component: thêm vào imports, add its
+  selector inside an HTML template
+- Displaying data from the component class
+
+* dùng {{}}
+* property binding <h1 [innerText]="title"></h1>
+
+- Controlling data representation
+  `ng generate interface product`
+
+* @if, @else if
+* Iterating through data: @empty
+  @for (product of products; track product.id; let variable=property) {}
+
+VD: @for (product of products; track product.id; let i = $index) {
+
+- @switch, @case
+
+* Styling
+
+- Class binding:
+
+```html
+<p [class.star]="isLiked"></p>
+<p current={
+ star: true,
+ active: false
+}></p>
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- Style binding: <p [style]="currentStyles"></p>
 
-## Code scaffolding
+* Getting data from the template
+  (click)="selectedProduct = product"
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+> older version: \*ngIf
 
-```bash
-ng generate component component-name
+• Component inter-communication
+👉 Passing data using an input binding ~ props
+
+- The input function is part of the Signals API and is used when we want to pass data from
+  one component down to another component.
+  `product = input<Product>();`
+  // access it: product()
+  // parent pass props: `[product]="selectedProduct"` -> input binding
+  // required props: `product = input.required<Product>();`
+- Listening for events using an output binding ~ props là callback func
+
+```js
+  added = output();
+  addToCart() {
+    this.added.emit();
+  }
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- Emitting data through custom events: gửi data từ con lên cha
 
-```bash
-ng generate --help
+```html
+<app-product-detail
+  [product]="selectedProduct"
+  (added)="onAdded($event)"
+</app-product-detail>
+
+// product-detail:   this.added.emit(this.product()!);
 ```
 
-## Building
+**Local reference variables in templates**
 
-To build the project run:
-
-```bash
-ng build
+```
+<app-product-detail
+ #productDetail
+  [product]="selectedProduct"
+/>
+//access it
+<span>{{productDetail.product()!.title}}</span>
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+## Encapsulating CSS styling
 
-## Running unit tests
+- shadow DOM: css coped
+- We can change it by setting the `encapsulation` property of the @Component decorator
+  `encapsulation: ViewEncapsulation.None`
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## Deciding on a change detection strategy
 
-```bash
-ng test
-```
+- Change detection is the mechanism that Angular uses internally to detect changes that occur
+  in component properties and reflect these changes to the view.
+- Every component has a change detector
+- Angular uses a process called `monkey patching` to modify
+  such events by overwriting their default behavior using a library called `Zone�js`.
+- Nó sẽ ko tốt cho performance nếu components that render a large amount of data.
+- **SOl:** đổi strategy trong changeDetection property of the @Component
 
-## Running end-to-end tests
+> https://angular.dev/best-practices/skipping-subtrees
 
-For end-to-end (e2e) testing, run:
+## Introducing the component lifecycle
 
-```bash
-ng e2e
-```
+• `ngOnInit`: This is called when a component is initialized
+• `ngOnDestroy`: This is called when a component is destroyed
+• `ngOnChanges`: This is called when values of input binding properties in the component
+change
+• `ngAfterViewInit`: This is called when Angular initializes the view of the current compo
+nent and its child components
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+# 04 Pipes and Directives
 
-## Additional Resources
+## Manipulating data with pipes
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Pipes transform data into the desired format, and display the output in the template
+  `expression | pipe:param`
+- import `CommonModule` before using built-in pipes in the component template
+
+`<p>{{ product()!.price | currency : "EUR" }}</p>`
+132
