@@ -6,6 +6,9 @@ import {
 } from '@angular/core';
 import { Product } from '../product';
 import { CommonModule } from '@angular/common';
+import { Observable } from 'rxjs';
+import { ProductsService } from '../products.service';
+import { AuthService } from '../auth.service';
 @Component({
   selector: 'app-product-detail',
   imports: [CommonModule],
@@ -14,13 +17,26 @@ import { CommonModule } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductDetailComponent {
-  product = input<Product>();
-  added = output<Product>();
+  id = input<number>();
+  product$: Observable<Product> | undefined;
+  deleted = output();
+  constructor(
+    private productService: ProductsService,
+    public authService: AuthService
+  ) {}
 
-  addToCart() {
-    this.added.emit(this.product()!);
+  ngOnChanges(): void {
+    this.product$ = this.productService.getProduct(this.id()!);
   }
-  get productTitle() {
-    return this.product()!.title;
+  addToCart() {
+    // this.added.emit(this.product()!);
+  }
+  changePrice(product: Product, price: string) {
+    this.productService.updateProduct(product.id, Number(price)).subscribe();
+  }
+  remove(product: Product) {
+    this.productService.deleteProduct(product.id).subscribe(() => {
+      this.deleted.emit();
+    });
   }
 }
